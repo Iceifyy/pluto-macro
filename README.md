@@ -1,4 +1,4 @@
-# Pluto Macros
+# Bomba Client
 
 A client-side Fabric mod for **Minecraft 1.21.11**. It automates the stun slam (an axe hit that drops a shield, then a mace smash while falling), a quick mace smash, and a spear lunge swap, all from an in-game menu.
 
@@ -8,16 +8,16 @@ A client-side Fabric mod for **Minecraft 1.21.11**. It automates the stun slam (
 
 1. **Build the jar.** This folder is source code, so you need to turn it into a `.jar` first. The steps are [below](#getting-the-jar) and need nothing installed, just a free GitHub account.
 2. Install [Fabric Loader](https://fabricmc.net/use/installer/) for **1.21.11** and download [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.11.
-3. Put the Fabric API jar and `pluto-macros-1.0.0.jar` in your `.minecraft/mods` folder.
+3. Put the Fabric API jar and `bomba-client-1.0.0.jar` in your `.minecraft/mods` folder.
 4. Start the game and press **Right Shift**.
 
 ## Keys
 
-All three can be rebound under **Options > Controls > Key Binds > Pluto Macros**, or from inside the menu.
+All three can be rebound under **Options > Controls > Key Binds > Bomba Client**, or from inside the menu.
 
 | Key | Default | Does |
 |---|---|---|
-| Open menu | Right Shift | Opens the Pluto Macros menu |
+| Open menu | Right Shift | Opens the Bomba Client menu |
 | Toggle Auto Mace | G | Turns Auto Mace on or off |
 | Auto Lunge Swap | V | Runs the lunge swap |
 
@@ -70,15 +70,15 @@ Action-bar messages, reload config, reset settings; menu key, accent colour (7 t
 ### With GitHub (nothing to install)
 
 1. Make a free account at github.com. Click **+** at the top right, **New repository**, give it any name, leave it Public, click **Create repository**.
-2. Unzip `pluto-macros.zip`. On the new repository's page click **uploading an existing file**. Open the unzipped `pluto-macros` folder, select **everything inside it** and drag it into the browser. The hidden `.github` folder has to go too (on a Mac, press Cmd+Shift+. in Finder to show it). Click **Commit changes**.
+2. Unzip `bomba-client.zip`. On the new repository's page click **uploading an existing file**. Open the unzipped `bomba-client` folder, select **everything inside it** and drag it into the browser. The hidden `.github` folder has to go too (on a Mac, press Cmd+Shift+. in Finder to show it). Click **Commit changes**.
 3. Open the **Actions** tab. A run called **build** starts by itself and takes a few minutes.
    - If there is no **build** workflow, the `.github` folder did not upload. Click **Add file > Create new file**, type `.github/workflows/build.yml` as the name (the slashes make the folders), paste in the contents of `build-workflow.txt` from this folder, and commit.
    - If it does not start on its own, click **build** on the left and **Run workflow**.
-4. When the run shows a green tick, open it and download **pluto-macros** from the *Artifacts* box at the bottom. Unzip it: that is `pluto-macros-1.0.0.jar`.
+4. When the run shows a green tick, open it and download **bomba-client** from the *Artifacts* box at the bottom. Unzip it: that is `bomba-client-1.0.0.jar`.
 
 ### On your own computer
 
-Install JDK 21, open a terminal in this folder and run `./gradlew build` (`gradlew.bat build` on Windows). The jar is `build/libs/pluto-macros-1.0.0.jar`. Ignore the `-sources` jar.
+Install JDK 21, open a terminal in this folder and run `./gradlew build` (`gradlew.bat build` on Windows). The jar is `build/libs/bomba-client-1.0.0.jar`. Ignore the `-sources` jar.
 
 ## Config file
 

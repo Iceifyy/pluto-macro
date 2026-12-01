@@ -17,11 +17,11 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * All Pluto Macros settings. Stored as JSON in {@code config/plutomacros.json}.
+ * All Bomba Client settings. Stored as JSON in {@code config/plutomacros.json}.
  * Key bindings are not stored here: they are normal Minecraft key binds (Options > Controls).
  */
 public final class PlutoConfig {
-	public static final int ACCENT_COUNT = 7;
+	public static final int ACCENT_COUNT = 12;
 
 	private static final Gson PRETTY = new GsonBuilder().setPrettyPrinting().create();
 	private static final Gson COMPACT = new Gson();
@@ -35,6 +35,8 @@ public final class PlutoConfig {
 	public int targets = 0;
 	/** Go back to the slot you were holding after the smash. */
 	public boolean swapBack = true;
+	/** Hit by itself: when you fall onto a target in range, the smash happens without a click. */
+	public boolean maceAutoAttack = true;
 
 	// ---- Stun slams --------------------------------------------------------------------------
 	public boolean stunEnabled = true;
@@ -56,6 +58,29 @@ public final class PlutoConfig {
 	public int lungeSlot = 0;
 	public boolean lungeSwapBack = true;
 
+	// ---- Fly ---------------------------------------------------------------------------------
+	public boolean flyEnabled = false;
+	/** Multiplier on the normal flying speed (1 - 10). */
+	public double flySpeed = 2.0;
+
+	// ---- Hitboxes ----------------------------------------------------------------------------
+	public boolean hitboxEnabled = false;
+	/** Size multiplier: 1 = normal, 5 = five times as wide (1 - 5). */
+	public double hitboxScale = 2.0;
+	/** 0 = players only, 1 = every living entity. */
+	public int hitboxTargets = 0;
+
+	// ---- Delays ------------------------------------------------------------------------------
+	public boolean noJumpDelayEnabled = false;
+	public boolean noHitDelayEnabled = false;
+
+	// ---- Reach -------------------------------------------------------------------------------
+	public boolean reachEnabled = false;
+	/** How far you can hit entities (3 - 6 blocks, 3 is normal). */
+	public double reachEntity = 4.0;
+	/** How far you can reach blocks (4.5 - 8 blocks, 4.5 is normal). */
+	public double reachBlock = 4.5;
+
 	// ---- Visuals -----------------------------------------------------------------------------
 	public boolean showFps = true;
 	public boolean showPing = true;
@@ -68,6 +93,8 @@ public final class PlutoConfig {
 	// ---- Misc / settings ---------------------------------------------------------------------
 	public boolean chatFeedback = true;
 	public int accent = 0;
+	/** 0 Dark, 1 Midnight, 2 AMOLED, 3 Light. */
+	public int scheme = 0;
 	public boolean dimBackground = true;
 
 	// ---- Saved presets (Configs page) ----------------------------------------------------------
@@ -138,7 +165,7 @@ public final class PlutoConfig {
 					instance = loaded;
 				}
 			} catch (Exception e) {
-				System.err.println("[Pluto Macros] Could not read " + file + ", using defaults: " + e);
+				System.err.println("[Bomba Client] Could not read " + file + ", using defaults: " + e);
 			}
 		}
 		save();
@@ -150,7 +177,7 @@ public final class PlutoConfig {
 			Files.createDirectories(file.getParent());
 			Files.writeString(file, PRETTY.toJson(instance), StandardCharsets.UTF_8);
 		} catch (Exception e) {
-			System.err.println("[Pluto Macros] Could not save config: " + e);
+			System.err.println("[Bomba Client] Could not save config: " + e);
 		}
 	}
 
@@ -162,9 +189,15 @@ public final class PlutoConfig {
 		stunAccuracy = clamp(stunAccuracy, 1, 100);
 		lungeSpeed = clamp(lungeSpeed, 0, 5);
 		lungeSlot = clamp(lungeSlot, 0, 9);
+		flySpeed = clamp(flySpeed, 1.0, 10.0);
+		hitboxScale = clamp(hitboxScale, 1.0, 5.0);
+		reachEntity = clamp(reachEntity, 3.0, 6.0);
+		reachBlock = clamp(reachBlock, 4.5, 8.0);
+		hitboxTargets = clamp(hitboxTargets, 0, 1);
 		hudCorner = clamp(hudCorner, 0, 3);
 		maceScale = clamp(maceScale, 1.0, 3.0);
 		accent = clamp(accent, 0, ACCENT_COUNT - 1);
+		scheme = clamp(scheme, 0, 3);
 		if (presets == null) {
 			presets = new ArrayList<>();
 		}
@@ -191,7 +224,7 @@ public final class PlutoConfig {
 		return COMPACT.toJson(o);
 	}
 
-	/** Applies settings from JSON. Returns false when the text is not a Pluto Macros config. */
+	/** Applies settings from JSON. Returns false when the text is not a Bomba Client config. */
 	public boolean applyJson(String json) {
 		try {
 			JsonElement el = JsonParser.parseString(json.trim());

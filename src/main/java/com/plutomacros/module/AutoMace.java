@@ -45,6 +45,8 @@ public final class AutoMace {
 	private static int ticksLeft;
 	private static int originalSlot;
 	private static LivingEntity target;
+	/** Ticks to wait before the auto attack may fire again. */
+	private static int autoCooldown;
 
 	private AutoMace() {
 	}
@@ -116,6 +118,55 @@ public final class AutoMace {
 		}
 	}
 
+	/**
+	 * Auto attack. When "Auto attack" is on and you are falling far enough with the right item in hand, a
+	 * target under your crosshair (within reach) is smashed without you clicking. Call once per client tick.
+	 */
+	public static void autoTick(Minecraft mc) {
+		PlutoConfig cfg = PlutoConfig.get();
+		Player player = mc.player;
+		if (!cfg.maceEnabled || !cfg.maceAutoAttack || player == null || mc.gameMode == null || mc.level == null) {
+			return;
+		}
+		if (mc.screen != null || running || stage != Stage.IDLE || LungeSwap.busy() || !player.isAlive()) {
+			return;
+		}
+		if (autoCooldown > 0) {
+			autoCooldown--;
+			return;
+		}
+		if (!canSmash(player, cfg.minFall) || player.getAttackStrengthScale(0.5F) < 0.9F) {
+			return;
+		}
+		ItemStack held = player.getMainHandItem();
+		if (!isTrigger(held, cfg)) {
+			return;
+		}
+		Entity looked = lookedAtTarget(mc, player);
+		if (!(looked instanceof LivingEntity victim) || !victim.isAlive()) {
+			return;
+		}
+		if (cfg.targets == 0 && !(looked instanceof Player)) {
+			return;
+		}
+
+		autoCooldown = 6;
+		if (tryCombo(mc, player, looked, cfg)) {
+			player.swing(InteractionHand.MAIN_HAND);
+			return;
+		}
+		// Already holding the mace: a normal hit is the smash.
+		if (Weapons.isMace(held)) {
+			running = true;
+			try {
+				mc.gameMode.attack(player, looked);
+			} finally {
+				running = false;
+			}
+			player.swing(InteractionHand.MAIN_HAND);
+		}
+	}
+
 	/** Advances a running stun slam. Call at the end of every client tick. */
 	public static void endTick(Minecraft mc) {
 		if (stage != Stage.WAIT_MACE) {
@@ -182,7 +233,7 @@ public final class AutoMace {
 	/** The entity under the crosshair, if the axe and mace could reach it too. */
 	private static Entity lookedAtTarget(Minecraft mc, Player player) {
 		if (mc.hitResult instanceof EntityHitResult hit
-				&& hit.getLocation().distanceTo(player.getEyePosition()) <= AXE_REACH) {
+				&& hit.getLocation().distanceTo(player.getEyePosition()) <= Math.max(AXE_REACH, player.entityInteractionRange())) {
 			return hit.getEntity();
 		}
 		return null;

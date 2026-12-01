@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "plutomacros",
 	"version": "${version}",
-	"name": "Pluto Macros",
+	"name": "Bomba Client",
 	"description": "Client-side combat macros with a sidebar menu: Auto Mace with stun slams, Auto Lunge Swap, an FPS/ping HUD and bigger dropped maces.",
 	"authors": [
 		"You"
@@ -22,7 +22,7 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.18.1",
-		"minecraft": "~1.21.11",
+		"minecraft": "${minecraft_dep}",
 		"java": ">=21",
 		"fabric-api": "*"
 	}

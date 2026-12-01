@@ -5,7 +5,10 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"ItemEntityRenderStateMixin",
-		"ItemEntityRendererMixin"
+		"ItemEntityRendererMixin",
+		"EntityPickRadiusMixin",
+		"LivingEntityJumpDelayMixin",
+		"MinecraftHitDelayMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

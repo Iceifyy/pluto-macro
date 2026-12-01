@@ -1,6 +1,8 @@
 {
-	"key.category.plutomacros.main": "Pluto Macros",
-	"key.plutomacros.menu": "Open Pluto Macros menu",
+	"key.category.plutomacros.main": "Bomba Client",
+	"key.plutomacros.menu": "Open Bomba Client menu",
 	"key.plutomacros.toggle_mace": "Toggle Auto Mace",
-	"key.plutomacros.lunge": "Auto Lunge Swap"
+	"key.plutomacros.lunge": "Auto Lunge Swap",
+	"key.plutomacros.toggle_fly": "Toggle Fly",
+	"key.plutomacros.toggle_hitboxes": "Toggle Hitboxes"
 }

@@ -20,7 +20,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The Pluto Macros menu: a dark sidebar with the pages on the left and the settings cards on the right.
+ * The Bomba Client menu: a dark sidebar with the pages on the left and the settings cards on the right.
  */
 public final class PlutoScreen extends Screen implements Rows.Host {
 
@@ -28,6 +28,10 @@ public final class PlutoScreen extends Screen implements Rows.Host {
 		AUTO_MACE("Auto Mace", "Smash and stun slam", "Swap to the mace and smash when you attack from a fall."),
 		STUN("Stun Slams", "Axe + mace combo", "Axe hit drops the shield, the mace smash follows."),
 		LUNGE("Lunge Swap", "Spear lunge macro", "Press your key: equip a spear, jab, swap back."),
+		FLY("Fly", "Flight module", "Float through the air with adjustable speed."),
+		HITBOXES("Hitboxes", "Bigger hitboxes", "Make other players easier to hit."),
+		DELAYS("Delays", "Delay removers", "Jump again at once and swing without the pause."),
+		REACH("Reach", "Longer reach", "Hit and break things from further away."),
 		VISUALS("Visuals", "HUD and mace size", "Overlay, module list and dropped mace size."),
 		MISC("Misc", "Feedback and extras", "Messages and housekeeping."),
 		CONFIGS("Configs", "Presets and sharing", "Apply, save and share setups."),
@@ -46,7 +50,7 @@ public final class PlutoScreen extends Screen implements Rows.Host {
 
 	/** Stun Slams is a sub-page of Auto Mace, so it has no entry of its own in the sidebar. */
 	private static final Page[] SIDEBAR = {
-			Page.AUTO_MACE, Page.LUNGE, Page.VISUALS, Page.MISC, Page.CONFIGS, Page.SETTINGS
+			Page.AUTO_MACE, Page.LUNGE, Page.FLY, Page.HITBOXES, Page.DELAYS, Page.REACH, Page.VISUALS, Page.MISC, Page.CONFIGS, Page.SETTINGS
 	};
 	private static final String[] CONFIG_TABS = {"All", "Mine", "Built-in"};
 
@@ -77,6 +81,7 @@ public final class PlutoScreen extends Screen implements Rows.Host {
 	private int configCacheTab = -1;
 	private Rows.Row active;
 	private Rows.KeyRow listening;
+	private float openAnim;
 	private String toastText = "";
 	private long toastUntil;
 
@@ -85,7 +90,7 @@ public final class PlutoScreen extends Screen implements Rows.Host {
 	private int itemsTop, itemH, footerTop;
 
 	public PlutoScreen() {
-		super(Component.literal("Pluto Macros"));
+		super(Component.literal("Bomba Client"));
 		buildPages();
 	}
 
@@ -139,6 +144,8 @@ public final class PlutoScreen extends Screen implements Rows.Host {
 						new String[]{"Players", "All living"}, () -> cfg().targets, v -> cfg().targets = v),
 				new Rows.ToggleRow("Swap back", "Return to the slot you were holding afterwards.",
 						() -> cfg().swapBack, v -> cfg().swapBack = v),
+				new Rows.ToggleRow("Auto attack", "Smash a target under your crosshair by itself, no click needed.",
+						() -> cfg().maceAutoAttack, v -> cfg().maceAutoAttack = v),
 				new Rows.HeaderRow("Combos"),
 				new Rows.ButtonRow("Stun Slams", "Shield-breaking axe + mace combo and attribute swap.",
 						"Open >", () -> openPage(Page.STUN), true)
@@ -179,6 +186,49 @@ public final class PlutoScreen extends Screen implements Rows.Host {
 						() -> cfg().lungeSwapBack, v -> cfg().lungeSwapBack = v)
 		));
 
+		pages.put(Page.FLY, rows(
+				new Rows.HeaderRow("Module"),
+				new Rows.ToggleRow("Enabled", "Jump to start floating. Space goes up, Shift goes down.",
+						() -> cfg().flyEnabled, v -> cfg().flyEnabled = v),
+				new Rows.KeyRow("Toggle key", "Press it in-game to switch Fly. Right click to unbind.",
+						PlutoMacrosClient.flyKey),
+				new Rows.HeaderRow("Movement"),
+				new Rows.SliderRow("Speed", "How fast you fly compared to normal flying.",
+						1.0, 10.0, 0.5, () -> cfg().flySpeed, v -> cfg().flySpeed = v, v -> fmt1(v) + "x")
+		));
+
+		pages.put(Page.HITBOXES, rows(
+				new Rows.HeaderRow("Module"),
+				new Rows.ToggleRow("Enabled", "Widens how far off the target your crosshair can be and still hit.",
+						() -> cfg().hitboxEnabled, v -> cfg().hitboxEnabled = v),
+				new Rows.KeyRow("Toggle key", "Press it in-game to switch Hitboxes. Right click to unbind.",
+						PlutoMacrosClient.hitboxKey),
+				new Rows.HeaderRow("Size"),
+				new Rows.SliderRow("Hitbox size", "1x is normal, 5x is five times as wide.",
+						1.0, 5.0, 0.1, () -> cfg().hitboxScale, v -> cfg().hitboxScale = v, v -> fmt1(v) + "x"),
+				new Rows.CycleRow("Targets", "Which entities get the bigger hitbox.",
+						new String[]{"Players", "All living"}, () -> cfg().hitboxTargets, v -> cfg().hitboxTargets = v)
+		));
+
+		pages.put(Page.DELAYS, rows(
+				new Rows.HeaderRow("Modules"),
+				new Rows.ToggleRow("No Jump Delay", "Jump again the moment you land. Hold jump to bunny-hop.",
+						() -> cfg().noJumpDelayEnabled, v -> cfg().noJumpDelayEnabled = v),
+				new Rows.ToggleRow("No Hit Delay", "Swing again at once when holding the attack button.",
+						() -> cfg().noHitDelayEnabled, v -> cfg().noHitDelayEnabled = v)
+		));
+
+		pages.put(Page.REACH, rows(
+				new Rows.HeaderRow("Module"),
+				new Rows.ToggleRow("Enabled", "Adds to how far your hits and block breaking reach.",
+						() -> cfg().reachEnabled, v -> cfg().reachEnabled = v),
+				new Rows.HeaderRow("Distance"),
+				new Rows.SliderRow("Entity reach", "How far you can hit players and mobs. 3 is normal.",
+						3.0, 6.0, 0.1, () -> cfg().reachEntity, v -> cfg().reachEntity = v, v -> fmt1(v) + " blocks"),
+				new Rows.SliderRow("Block reach", "How far you can break and place blocks. 4.5 is normal.",
+						4.5, 8.0, 0.1, () -> cfg().reachBlock, v -> cfg().reachBlock = v, v -> fmt1(v) + " blocks")
+		));
+
 		pages.put(Page.VISUALS, rows(
 				new Rows.HeaderRow("HUD"),
 				new Rows.ToggleRow("Show FPS", "Frames per second counter.",
@@ -217,6 +267,8 @@ public final class PlutoScreen extends Screen implements Rows.Host {
 				new Rows.HeaderRow("Keys"),
 				new Rows.KeyRow("Menu key", "Opens this menu (also under Options > Controls).", PlutoMacrosClient.menuKey),
 				new Rows.HeaderRow("Look"),
+				new Rows.CycleRow("Theme", "Dark, Midnight, AMOLED black or Light.",
+						Theme.SCHEME_NAMES, () -> cfg().scheme, v -> cfg().scheme = v),
 				new Rows.CycleRow("Accent colour", "Colour of switches, sliders and buttons.",
 						Theme.NAMES, () -> cfg().accent, v -> cfg().accent = v),
 				new Rows.ToggleRow("Dim background", "Darken the game behind the menu.",
@@ -303,7 +355,7 @@ public final class PlutoScreen extends Screen implements Rows.Host {
 		String text = Minecraft.getInstance().keyboardHandler.getClipboard();
 		PlutoConfig probe = new PlutoConfig();
 		if (text == null || !probe.applyJson(text)) {
-			toast("The clipboard does not hold a Pluto Macros config");
+			toast("The clipboard does not hold a Bomba Client config");
 			return;
 		}
 		PlutoConfig cfg = cfg();
@@ -410,12 +462,22 @@ public final class PlutoScreen extends Screen implements Rows.Host {
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		PlutoConfig cfg = cfg();
 		Font f = this.font;
+		Anim.tick();
+		Theme.applyScheme(cfg.scheme);
+		if (search != null) {
+			search.setTextColor(Theme.TEXT);
+		}
+		openAnim = Anim.approach(openAnim, 1.0F, 6.0F);
 		layout();
 		if (cfg.dimBackground) {
-			g.fill(0, 0, this.width, this.height, 0xA8000000);
+			g.fill(0, 0, this.width, this.height, Math.round(0xA8 * Anim.ease(openAnim)) << 24);
 		}
 
-		Ui.rrect(g, px - 1, py - 1, px + pw + 1, py + ph + 1, 7, Theme.BORDER);
+		// soft shadow, then a border with a hint of the accent colour
+		for (int i = 4; i >= 1; i--) {
+			Ui.rrect(g, px - 1 - i * 2, py - 1 - i * 2, px + pw + 1 + i * 2, py + ph + 1 + i * 2, 7 + i * 2, Theme.alpha(0x000000, 14));
+		}
+		Ui.rrect(g, px - 1, py - 1, px + pw + 1, py + ph + 1, 7, Theme.mix(Theme.BORDER, Theme.accent(), 0.3F));
 		Ui.rrect(g, px, py, px + pw, py + ph, 6, Theme.SIDEBAR);
 		Ui.rrect(g, mainX, py, px + pw, py + ph, 6, Theme.MAIN);
 		g.fill(mainX, py, mainX + 8, py + ph, Theme.MAIN);
@@ -432,8 +494,8 @@ public final class PlutoScreen extends Screen implements Rows.Host {
 		int accent = Theme.accent();
 
 		Ui.rrect(g, px + 14, py + 13, px + 36, py + 35, 6, accent);
-		Ui.bold(g, f, "P", px + 22, py + 20, Theme.WHITE);
-		Ui.bold(g, f, "Pluto Macros", px + 44, py + 14, Theme.TEXT);
+		Ui.bold(g, f, "B", px + 22, py + 20, Theme.WHITE);
+		Ui.bold(g, f, "Bomba Client", px + 44, py + 14, Theme.TEXT);
 		Ui.text(g, f, "Fabric  1.21.11", px + 44, py + 25, Theme.MUTED);
 
 		Ui.rrect(g, px + 12, py + 47, px + sw - 12, py + 63, 5, Theme.CARD);
@@ -460,7 +522,7 @@ public final class PlutoScreen extends Screen implements Rows.Host {
 
 		int cardTop = footerTop + 4;
 		Ui.rrect(g, px + 10, cardTop, px + sw - 10, py + ph - 10, 5, Theme.CARD);
-		Ui.bold(g, f, "Pluto Macros", px + 18, cardTop + 5, accent);
+		Ui.bold(g, f, "Bomba Client", px + 18, cardTop + 5, accent);
 		Ui.text(g, f, "Auto Mace " + (cfg.maceEnabled ? "ON" : "OFF"), px + 18, cardTop + 17,
 				cfg.maceEnabled ? 0xFF4ADE80 : Theme.MUTED);
 		Ui.text(g, f, "Lunge Swap " + (cfg.lungeEnabled ? "ON" : "OFF"), px + 18, cardTop + 27,

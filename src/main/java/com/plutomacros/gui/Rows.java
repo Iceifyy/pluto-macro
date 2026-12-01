@@ -33,6 +33,7 @@ final class Rows {
 		/** Where the row was drawn last frame, used for hit tests. */
 		int lx, ly, lw;
 		boolean hovered;
+		float hoverAnim;
 
 		Row(String title, String desc) {
 			this.title = title;
@@ -75,7 +76,11 @@ final class Rows {
 			ly = y;
 			lw = w;
 			hovered = mouseInView && Ui.inside(mx, my, x, y, w, height());
-			Ui.rrect(g, x, y, x + w, y + height(), 4, hovered ? Theme.CARD_HOVER : Theme.CARD);
+			hoverAnim = Anim.approach(hoverAnim, hovered ? 1.0F : 0.0F, 7.0F);
+			Ui.rrect(g, x, y, x + w, y + height(), 4, Theme.mix(Theme.CARD, Theme.CARD_HOVER, hoverAnim));
+			if (hoverAnim > 0.02F) {
+				g.fill(x, y + 7, x + 2, y + height() - 7, Theme.alpha(Theme.accent(), Math.round(hoverAnim * 255)));
+			}
 			int textWidth = w - controlWidth - 24;
 			Ui.text(g, f, Ui.fit(f, title, textWidth), x + 10, y + 7, Theme.TEXT);
 			if (!desc.isEmpty()) {
@@ -118,6 +123,7 @@ final class Rows {
 	static final class ToggleRow extends Row {
 		private final BooleanSupplier get;
 		private final Consumer<Boolean> set;
+		private float knob = -1.0F;
 
 		ToggleRow(String title, String desc, BooleanSupplier get, Consumer<Boolean> set) {
 			super(title, desc);
@@ -131,8 +137,10 @@ final class Rows {
 			boolean on = get.getAsBoolean();
 			int sx = x + w - 12 - 26;
 			int sy = y + 10;
-			Ui.rrect(g, sx, sy, sx + 26, sy + 14, 7, on ? Theme.accent() : Theme.CONTROL);
-			int kx = on ? sx + 14 : sx + 2;
+			float target = on ? 1.0F : 0.0F;
+			knob = knob < 0.0F ? target : Anim.approach(knob, target, 8.0F);
+			Ui.rrect(g, sx, sy, sx + 26, sy + 14, 7, Theme.mix(Theme.CONTROL, Theme.accent(), Anim.ease(knob)));
+			int kx = sx + 2 + Math.round(12.0F * Anim.ease(knob));
 			Ui.rrect(g, kx, sy + 2, kx + 10, sy + 12, 5, Theme.WHITE);
 		}
 

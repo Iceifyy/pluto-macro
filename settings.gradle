@@ -9,4 +9,4 @@ pluginManagement {
 	}
 }
 
-rootProject.name = 'pluto-macros'
+rootProject.name = 'bomba-client'

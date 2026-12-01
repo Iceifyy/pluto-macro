@@ -45,6 +45,7 @@ public final class HudOverlay {
 		}
 
 		PlutoConfig cfg = PlutoConfig.get();
+		Theme.applyScheme(cfg.scheme);
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) {
 			return;
@@ -66,22 +67,38 @@ public final class HudOverlay {
 			if (cfg.lungeEnabled) {
 				modules.add("Lunge Swap");
 			}
+			if (cfg.flyEnabled) {
+				modules.add("Fly");
+			}
+			if (cfg.hitboxEnabled) {
+				modules.add("Hitboxes");
+			}
+			if (cfg.reachEnabled) {
+				modules.add("Reach");
+			}
+			if (cfg.noJumpDelayEnabled) {
+				modules.add("No Jump Delay");
+			}
+			if (cfg.noHitDelayEnabled) {
+				modules.add("No Hit Delay");
+			}
 		}
 		if (info.isEmpty() && modules.isEmpty()) {
 			return;
 		}
 
 		Font font = mc.font;
-		int textWidth = 0;
+		String title = "Bomba Client";
+		int textWidth = font.width(title) + 8;
 		for (String s : info) {
 			textWidth = Math.max(textWidth, font.width(s));
 		}
 		for (String s : modules) {
-			textWidth = Math.max(textWidth, font.width(s));
+			textWidth = Math.max(textWidth, font.width(s) + 8);
 		}
 		boolean both = !info.isEmpty() && !modules.isEmpty();
-		int w = textWidth + 14;
-		int h = 6 + (info.size() + modules.size()) * 10 + (both ? 4 : 0);
+		int w = textWidth + 16;
+		int h = 6 + 13 + (info.size() + modules.size()) * 10 + (both ? 4 : 0);
 
 		int screenW = mc.getWindow().getGuiScaledWidth();
 		int screenH = mc.getWindow().getGuiScaledHeight();
@@ -89,19 +106,25 @@ public final class HudOverlay {
 		int y = cfg.hudCorner >= 2 ? screenH - h - 4 : 4;
 
 		int accent = Theme.accent();
-		Ui.rrect(g, x, y, x + w, y + h, 4, 0xB0101018);
-		g.fill(x, y + 2, x + 2, y + h - 2, accent);
+		Ui.rrect(g, x - 1, y - 1, x + w + 1, y + h + 1, 5, Theme.alpha(accent, 70));
+		Ui.rrect(g, x, y, x + w, y + h, 4, 0xC4101018);
+		g.fill(x, y + 3, x + 2, y + h - 3, accent);
 
 		int ty = y + 4;
+		Ui.bold(g, font, title, x + 8, ty, accent);
+		ty += 12;
+		g.fill(x + 8, ty - 1, x + w - 6, ty, Theme.alpha(accent, 90));
+		ty += 2;
 		for (String s : info) {
-			g.drawString(font, s, x + 8, ty, Theme.TEXT, true);
+			g.drawString(font, s, x + 8, ty, Theme.HUD_TEXT, true);
 			ty += 10;
 		}
 		if (both) {
 			ty += 4;
 		}
 		for (String s : modules) {
-			g.drawString(font, s, x + 8, ty, accent, true);
+			g.fill(x + 8, ty + 3, x + 11, ty + 6, accent);
+			g.drawString(font, s, x + 15, ty, accent, true);
 			ty += 10;
 		}
 	}

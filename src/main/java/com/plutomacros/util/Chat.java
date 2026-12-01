@@ -14,7 +14,7 @@ public final class Chat {
 		if (!PlutoConfig.get().chatFeedback) {
 			return;
 		}
-		send(Component.literal("Pluto ").withStyle(ChatFormatting.LIGHT_PURPLE)
+		send(Component.literal("Bomba ").withStyle(ChatFormatting.LIGHT_PURPLE)
 				.append(Component.literal(module + " ").withStyle(ChatFormatting.WHITE))
 				.append(Component.literal(on ? "ON" : "OFF").withStyle(on ? ChatFormatting.GREEN : ChatFormatting.RED)));
 	}
@@ -23,7 +23,7 @@ public final class Chat {
 		if (!PlutoConfig.get().chatFeedback) {
 			return;
 		}
-		send(Component.literal("Pluto ").withStyle(ChatFormatting.LIGHT_PURPLE)
+		send(Component.literal("Bomba ").withStyle(ChatFormatting.LIGHT_PURPLE)
 				.append(Component.literal(text).withStyle(ChatFormatting.GRAY)));
 	}
 
